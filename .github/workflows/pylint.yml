@@ -4,19 +4,26 @@
 
 name: Lint and Test
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   build:
 
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python
-      uses: actions/setup-python@v5
+    - uses: actions/checkout@v6.0.2
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v6.2.0
       with:
-        python-version: "3.12"
+        python-version: ${{ matrix.python-version }}
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
@@ -24,4 +31,4 @@ jobs:
     - name: Test with pytest
       run: pytest
     - name: Analysing the code with pylint
-      run: pylint src/pydevialet_expert_nonpro tests gui
+      run: pylint src/pydevialet_expert_nonpro tests gui custom_components
