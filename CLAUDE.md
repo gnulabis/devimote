@@ -127,8 +127,10 @@ HA's `volume_level` (0.0–1.0) maps linearly to −97.5..−10.0 dB
 The amp's status broadcasts on UDP 45454 must reach the HA host; across subnets this needs
 a UDP broadcast relay.
 
-The component requires `pydevialet-expert-nonpro` from PyPI (see `manifest.json`). When
-the library changes, bump its version, publish it, and update the requirement there.
+The library is not on PyPI yet, so `manifest.json` requires it as a git URL pinned to an
+upstream commit (`pydevialet-expert-nonpro @ git+https://github.com/gnulabis/devimote@<sha>`).
+When the library changes upstream, update the pinned SHA. Once the library is published,
+switch to a normal `pydevialet-expert-nonpro>=X.Y.Z` requirement.
 
 ---
 
