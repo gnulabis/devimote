@@ -91,6 +91,29 @@ devialet power
 devialet source analog
 ```
 
+### Running from a local checkout
+
+To run the CLI from a clone of this repository, without installing anything globally, use
+[uv](https://docs.astral.sh/uv/) from the repository root:
+
+```bash
+uv sync --extra cli        # one-time: creates .venv with the library and the CLI dependencies
+uv run devialet status
+uv run devialet volume -- -30   # use -- before negative values
+uv run devialet mute
+uv run devialet power
+uv run devialet source analog
+```
+
+The library is installed in editable mode, so local changes to `src/` take effect on the
+next run. You can skip the `uv sync` step by passing the extra on each call instead:
+`uv run --extra cli devialet status`.
+
+The CLI reads `.env` from the current directory, so run it from the repository root if you
+set `DEVIALET_IP` there. Your machine must be on the same network segment as the
+amplifier to receive its status broadcasts; on macOS, the firewall may ask you to allow
+incoming connections the first time.
+
 ### Session state
 
 Each `devialet` invocation is a fresh process, but command packets carry a 16-bit
