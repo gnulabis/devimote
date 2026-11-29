@@ -74,6 +74,8 @@ class DevialetMediaPlayer(CoordinatorEntity, MediaPlayerEntity):
             name=(data.get("dev_name") or "Devialet Expert").strip(),
             manufacturer=MANUFACTURER,
             model=MODEL,
+            # The amp's firmware version is not exposed, so this shows the library driving it.
+            sw_version=self.coordinator.library_version,
         )
 
     @property

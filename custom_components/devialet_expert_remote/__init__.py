@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 # pylint: enable=import-error
 
 from .const import CONF_HOST, DOMAIN
-from .coordinator import DevialetCoordinator
+from .coordinator import DevialetCoordinator, library_version
 
 PLATFORMS = ["media_player"]
 
@@ -19,6 +19,8 @@ PLATFORMS = ["media_player"]
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up a config entry."""
     coordinator = DevialetCoordinator(hass, entry.data[CONF_HOST])
+    # Shown as the device's software version; metadata lookup reads files, so keep it off the event loop.
+    coordinator.library_version = await hass.async_add_executor_job(library_version)
     # Forces one successful poll before entities are created; raises ConfigEntryNotReady on failure.
     await coordinator.async_config_entry_first_refresh()
 

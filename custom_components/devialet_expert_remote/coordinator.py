@@ -4,8 +4,10 @@
 
 """DataUpdateCoordinator for the Devialet Expert (non-Pro) Remote integration."""
 
+import json
 import logging
 from datetime import timedelta
+from importlib import metadata
 
 # pylint: disable=import-error
 from homeassistant.core import HomeAssistant
@@ -17,6 +19,26 @@ from .const import DOMAIN, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
+LIBRARY_DIST = "pydevialet-expert-nonpro"
+
+
+def library_version() -> str:
+    """Return the installed library version, with the git commit when installed from a git URL.
+
+    Reads package metadata from disk, so call it from an executor thread.
+    """
+    try:
+        dist = metadata.distribution(LIBRARY_DIST)
+    except metadata.PackageNotFoundError:
+        return f"{LIBRARY_DIST} (not found)"
+    version = f"{LIBRARY_DIST} {dist.version}"
+    try:
+        direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
+    except ValueError:
+        return version
+    commit = direct_url.get("vcs_info", {}).get("commit_id")
+    return f"{version} ({commit[:7]})" if commit else version
+
 
 # DataUpdateCoordinator polls the device on a fixed schedule and notifies all subscribed entities atomically.
 class DevialetCoordinator(DataUpdateCoordinator):
@@ -24,6 +46,7 @@ class DevialetCoordinator(DataUpdateCoordinator):
 
     def __init__(self, hass: HomeAssistant, host: str) -> None:
         self.backend = DeviMoteBackEnd(host=host)
+        self.library_version: str | None = None
         super().__init__(
             hass,
             _LOGGER,
