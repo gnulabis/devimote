@@ -127,10 +127,10 @@ HA's `volume_level` (0.0–1.0) maps linearly to −97.5..−10.0 dB
 The amp's status broadcasts on UDP 45454 must reach the HA host; across subnets this needs
 a UDP broadcast relay.
 
-The library is not on PyPI yet, so `manifest.json` requires it as a git URL pinned to an
-upstream commit (`pydevialet-expert-nonpro @ git+https://github.com/gnulabis/devimote@<sha>`).
-When the library changes upstream, update the pinned SHA. Once the library is published,
-switch to a normal `pydevialet-expert-nonpro>=X.Y.Z` requirement.
+The library is not on PyPI yet, so `manifest.json` requires it as a git URL pinned to a
+commit of this repository (`pydevialet-expert-nonpro @ git+https://github.com/gnulabis/devimote@<sha>`).
+When the library changes, update the pinned SHA. Once the library is published, switch to a
+normal `pydevialet-expert-nonpro>=X.Y.Z` requirement.
 
 ---
 
@@ -178,10 +178,8 @@ warning to stderr but proceeds (the auto-discovered IP wins).
 
 ---
 
-## Git
+## Workflow
 
-- `origin` is the fork (`brew-your-own/devimote`); `upstream` is `gnulabis/devimote`.
-  Base feature branches on `upstream/main`.
 - **Do not commit unless explicitly asked.** Make changes, then wait for the user to say "commit".
 
 ## Style and conventions
