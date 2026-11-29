@@ -7,7 +7,7 @@
   "integration_type": "device",
   "homeassistant": "2024.4.0",
   "requirements": ["pydevialet-expert-nonpro @ git+https://github.com/gnulabis/devimote@41f9923dd665945cf7a81739be981076b8339678"],
-  "codeowners": ["@brew_your_own"],
+  "codeowners": ["@brew-your-own"],
   "documentation": "https://github.com/brew-your-own/devimote",
   "issue_tracker": "https://github.com/brew-your-own/devimote/issues"
 }
