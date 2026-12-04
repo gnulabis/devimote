@@ -5,6 +5,8 @@
 
 '''Status packet decoding tests against synthetic 512-byte frames.'''
 
+import pytest
+
 from pydevialet_expert_nonpro import DeviMoteBackEnd
 from pydevialet_expert_nonpro.backend import _crc16
 
@@ -59,13 +61,32 @@ def test_ch_list_only_contains_enabled_channels(net):
     assert list(status['ch_list']) == [5]
 
 
-def test_bad_crc_flagged(net):
-    '''A corrupted checksum sets crc_ok to False.'''
+def _corrupted_packet():
+    '''A status frame whose checksum does not match.'''
     packet = bytearray(_build_status_packet())
-    packet[511] ^= 0xFF  # corrupt the checksum
-    net['recv'] = (bytes(packet), ('192.168.1.50', 45454))
+    packet[511] ^= 0xFF
+    return bytes(packet)
+
+
+@pytest.mark.parametrize('packet', [b'', b'hello', _corrupted_packet()])
+def test_invalid_packet_is_ignored(net, packet):
+    '''Short or corrupted packets are not decoded.'''
+    net['recv'] = [(packet, ('192.0.2.1', 45454))]
     status = DeviMoteBackEnd().update()
-    assert status['crc_ok'] is False
+    assert status['connected'] is False
+    assert status['ip'] is None
+
+
+def test_valid_packet_after_invalid_ones(net):
+    '''update() skips invalid packets and decodes the next valid one.'''
+    net['recv'] = [
+        (b'hello', ('192.0.2.1', 45454)),
+        (_corrupted_packet(), ('192.0.2.2', 45454)),
+        (_build_status_packet(), ('192.168.1.50', 45454)),
+    ]
+    status = DeviMoteBackEnd().update()
+    assert status['connected'] is True
+    assert status['ip'] == '192.168.1.50'
 
 
 def test_timeout_marks_disconnected(net):

@@ -26,8 +26,13 @@ class _FakeSocket:
     def settimeout(self, *args):
         pass
 
+    def close(self):
+        pass
+
     def recvfrom(self, _bufsize):
         recv = self._state['recv']
+        if isinstance(recv, list):  # consecutive packets, then silence
+            recv = recv.pop(0) if recv else None
         if recv is None:
             raise backend.socket.timeout()
         return recv

@@ -22,6 +22,9 @@ Added
 
 Fixed
 -----
+- Short, foreign and corrupted packets on the status port are now ignored, instead of
+  raising an exception or being decoded. If no valid status packet arrives in time, the
+  amplifier is reported as not connected.
 - The Wireshark dissectors no longer depend on the ``bit32`` Lua library, which is missing
   from recent Wireshark builds.
 - The Wireshark command dissector now decodes the source selection, and shows it and the
