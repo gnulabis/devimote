@@ -22,6 +22,9 @@ Added
 
 Fixed
 -----
+- A configured host is now enforced: status packets from other senders are ignored. This
+  makes ``DEVIALET_IP`` restrict the CLI to that amplifier, instead of only warning when
+  another one answers.
 - Short, foreign and corrupted packets on the status port are now ignored, instead of
   raising an exception or being decoded. If no valid status packet arrives in time, the
   amplifier is reported as not connected.

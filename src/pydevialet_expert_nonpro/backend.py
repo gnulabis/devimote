@@ -44,8 +44,9 @@ class DeviMoteBackEnd:
     def __init__(self, host: Optional[str] = None) -> None:
         '''Create a backend, optionally targeting ``host`` (hostname or IP).
 
-        When ``host`` is given it is used as the command destination until the device
-        is discovered from a status broadcast, after which the discovered IP wins.
+        When ``host`` is given, status broadcasts from any other sender are ignored, and
+        commands go to ``host`` even before a status broadcast has been received. Without
+        it, the first amplifier heard is used.
         '''
         self._configured_host = host
         self.status: dict = {}
@@ -123,9 +124,16 @@ class DeviMoteBackEnd:
     def _receive_status(self) -> Optional[tuple]:
         '''Return (packet, sender address) of the next valid status broadcast.
 
-        Anything else arriving on the status port is skipped. Returns ``None`` if no valid
-        packet arrives within ``STATUS_TIMEOUT``.
+        Anything else arriving on the status port is skipped, as are packets not sent by the
+        configured host. Returns ``None`` if no valid packet arrives within
+        ``STATUS_TIMEOUT``, or if the configured host cannot be resolved.
         '''
+        wanted_ip = None
+        if self._configured_host:
+            try:
+                wanted_ip = socket.gethostbyname(self._configured_host)
+            except socket.gaierror:
+                return None
         sock = socket.socket(socket.AF_INET,    # Internet
                              socket.SOCK_DGRAM)  # UDP
         try:
@@ -135,7 +143,7 @@ class DeviMoteBackEnd:
             while (remaining := deadline - time.monotonic()) > 0:
                 sock.settimeout(remaining)
                 data, addr = sock.recvfrom(512)  # buffer size is 512 bytes
-                if _is_status_packet(data):
+                if wanted_ip in (None, addr[0]) and _is_status_packet(data):
                     return data, addr
         except socket.timeout:
             pass

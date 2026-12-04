@@ -89,6 +89,24 @@ def test_valid_packet_after_invalid_ones(net):
     assert status['ip'] == '192.168.1.50'
 
 
+def test_configured_host_ignores_other_senders(net):
+    '''With a host set, broadcasts from other amplifiers are skipped.'''
+    packet = _build_status_packet()
+    net['recv'] = [(packet, ('192.0.2.99', 45454)), (packet, ('192.0.2.10', 45454))]
+    status = DeviMoteBackEnd(host='192.0.2.10').update()
+    assert status['connected'] is True
+    assert status['ip'] == '192.0.2.10'
+
+
+def test_configured_host_never_adopts_another_sender(net):
+    '''Commands keep going to the configured host if only another amplifier is heard.'''
+    net['recv'] = [(_build_status_packet(), ('192.0.2.99', 45454))]
+    amp = DeviMoteBackEnd(host='192.0.2.10')
+    assert amp.update()['connected'] is False
+    amp.toggle_mute()
+    assert {addr[0] for _, addr in net['sent']} == {'192.0.2.10'}
+
+
 def test_timeout_marks_disconnected(net):
     '''A receive timeout marks the device disconnected.'''
     net['recv'] = None  # fake socket raises socket.timeout
