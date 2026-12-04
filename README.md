@@ -12,8 +12,9 @@ Unofficial remote control for Devialet Expert (non-Pro) amplifiers written in Py
 ![REUSE](https://github.com/gnulabis/devimote/workflows/REUSE/badge.svg)
 
 The amplifier is controlled over UDP on the local network. There is no official API —
-the protocol was reverse-engineered with Wireshark. "Non-Pro" means hardware from before
-the Core Infinity board.
+the protocol was reverse-engineered with Wireshark, and is described in
+[doc/protocol.md](doc/protocol.md). "Non-Pro" means hardware from before the Core Infinity
+board.
 
 This repository provides three things:
 

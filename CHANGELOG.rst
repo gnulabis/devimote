@@ -16,6 +16,7 @@ Added
   application can reuse. Public API: ``DeviMoteBackEnd`` (alias ``DevialetExpertNonPro``).
 - Unit tests covering the CRC-16/CCITT-FALSE checksum (incl. the canonical ``0x29B1`` check
   value), the dB volume encoding, and status-packet decoding — no amplifier required.
+- Description of the UDP protocol in ``doc/protocol.md``.
 
 Fixed
 -----
