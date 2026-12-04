@@ -22,6 +22,10 @@ Added
 
 Fixed
 -----
+- The Wireshark dissectors no longer depend on the ``bit32`` Lua library, which is missing
+  from recent Wireshark builds.
+- The Wireshark command dissector now decodes the source selection, and shows it and the
+  volume as float32 values.
 - Source selection now sends the channel index as a big-endian float32, as the official app
   does. The previous encoding was wrong for the lowest channel indexes.
 - The command packet counter is now 16 bits wide (bytes 2-3, with ``counter >> 1`` in bytes
