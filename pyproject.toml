@@ -5,7 +5,7 @@
 
 [project]
 name = "pydevialet-expert-nonpro"
-version = "0.1.0"
+version = "0.2.0"
 description = "Unofficial library for controlling Devialet Expert (non-Pro, pre-Core-Infinity) amplifiers over UDP"
 requires-python = ">=3.9"
 license = "GPL-3.0-or-later"

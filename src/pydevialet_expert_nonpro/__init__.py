@@ -9,4 +9,4 @@ from .backend import DeviMoteBackEnd, DevialetExpertNonPro, _crc16
 
 __all__ = ['DeviMoteBackEnd', 'DevialetExpertNonPro', '_crc16', '__version__']
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'

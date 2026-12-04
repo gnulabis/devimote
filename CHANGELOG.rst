@@ -16,6 +16,13 @@ Added
   application can reuse. Public API: ``DeviMoteBackEnd`` (alias ``DevialetExpertNonPro``).
 - Unit tests covering the CRC-16/CCITT-FALSE checksum (incl. the canonical ``0x29B1`` check
   value), the dB volume encoding, and status-packet decoding — no amplifier required.
+- Home Assistant custom component (``custom_components/devialet_expert_remote``), installable
+  via HACS: exposes the amplifier as a ``media_player`` entity with power, mute, volume and
+  source selection. Configured from the UI (config flow), polls every 30 seconds and refreshes
+  after each command. Uses the ``pydevialet-expert-nonpro`` library. Requires Home Assistant
+  2024.4.0 or later.
+- ``deploy-ha-dev.sh``: copies the custom component to a Home Assistant host over SSH for
+  development (target set via ``HA_SSH_TARGET`` in ``.env``).
 
 Fixed
 -----
