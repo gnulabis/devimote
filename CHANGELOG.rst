@@ -34,6 +34,7 @@ Fixed
 
 Changed
 -------
+- Python 3.10 or later is required.
 - The volume command value is encoded with ``struct.pack`` as a big-endian float32,
   replacing the hand-rolled conversion.
 - Replaced the hand-rolled CRC-16/CCITT-FALSE with ``binascii.crc_hqx`` from the standard
