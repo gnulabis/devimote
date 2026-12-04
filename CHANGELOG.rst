@@ -6,26 +6,34 @@
 Changelog
 =========
 
-Unreleased
-==========
+0.2.0 - 2026-12-04
+==================
 
 Added
 -----
 - ``pydevialet_expert_nonpro``: the UDP communication code is now an installable,
-  dependency-free Python library (PyPI distribution ``pydevialet-expert-nonpro``) that any
+  dependency-free Python library (distribution ``pydevialet-expert-nonpro``) that any
   application can reuse. Public API: ``DeviMoteBackEnd`` (alias ``DevialetExpertNonPro``).
+- ``devialet`` command-line interface (``cli`` extra) to show the amplifier status, set the
+  volume, toggle mute and power, and select the input source.
 - Unit tests covering the CRC-16/CCITT-FALSE checksum (incl. the canonical ``0x29B1`` check
   value), the dB volume encoding, and status-packet decoding — no amplifier required.
-- Home Assistant custom component (``custom_components/devialet_expert_remote``), installable
-  via HACS: exposes the amplifier as a ``media_player`` entity with power, mute, volume and
-  source selection. Configured from the UI (config flow), polls every 30 seconds and refreshes
-  after each command. Uses the ``pydevialet-expert-nonpro`` library. Requires Home Assistant
-  2024.4.0 or later.
-- ``deploy-ha-dev.sh``: copies the custom component to a Home Assistant host over SSH for
-  development (target set via ``HA_SSH_TARGET`` in ``.env``).
+- Description of the UDP protocol in ``doc/protocol.md``.
 
 Fixed
 -----
+- A configured host is now enforced: status packets from other senders are ignored. This
+  makes ``DEVIALET_IP`` restrict the CLI to that amplifier, instead of only warning when
+  another one answers.
+- The Kivy GUI no longer fails when the active channel is not in the list of enabled
+  channels.
+- Short, foreign and corrupted packets on the status port are now ignored, instead of
+  raising an exception or being decoded. If no valid status packet arrives in time, the
+  amplifier is reported as not connected.
+- The Wireshark dissectors no longer depend on the ``bit32`` Lua library, which is missing
+  from recent Wireshark builds.
+- The Wireshark command dissector now decodes the source selection, and shows it and the
+  volume as float32 values.
 - Source selection now sends the channel index as a big-endian float32, as the official app
   does. The previous encoding was wrong for the lowest channel indexes.
 - The command packet counter is now 16 bits wide (bytes 2-3, with ``counter >> 1`` in bytes
@@ -34,6 +42,7 @@ Fixed
 
 Changed
 -------
+- Python 3.10 or later is required.
 - The volume command value is encoded with ``struct.pack`` as a big-endian float32,
   replacing the hand-rolled conversion.
 - Replaced the hand-rolled CRC-16/CCITT-FALSE with ``binascii.crc_hqx`` from the standard

@@ -60,7 +60,7 @@ class DeviMoteWidget(GridLayout):
             if not self.channels.values:
                 for channel in status['ch_list']:
                     self.channels.values.append(status['ch_list'][channel])
-            self.channels.text = status['ch_list'][status['channel']]
+            self.channels.text = status['ch_list'].get(status['channel'], '')
         else:
             self.stat_line.text  = 'Status: Not connected'
 
@@ -98,11 +98,9 @@ class DeviMoteApp(App):
 
     def set_output_callback(self, _instance, text):
         '''Callback function for changing the output'''
-        for channel in self.status['ch_list']:
-            if text == self.status['ch_list'][channel]:
-                output = channel
-                break
-        if output != self.status['channel']:
+        ch_list = self.status['ch_list']
+        output = next((idx for idx, name in ch_list.items() if name == text), None)
+        if output is not None and output != self.status['channel']:
             self.backend.set_output(output)
 
     def build(self):
@@ -136,7 +134,7 @@ class DeviMoteApp(App):
                 f"[{'ON ' if self.status['power'] else 'OFF'}]"
                 f" {self.status['dev_name']} ({self.status['ip']}),"
                 f" volume: {(self.status['volume'] - 195) / 2.0}dB"
-                f" {self.status['ch_list'][self.status['channel']]}"
+                f" {self.status['ch_list'].get(self.status['channel'], '')}"
                 f"{'[M]' if self.status['muted'] else ''}"
             )
 

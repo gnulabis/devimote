@@ -7,15 +7,14 @@
 import contextlib
 import json
 import os
-import socket
 from pathlib import Path
 
 import click
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 from pydevialet_expert_nonpro import DeviMoteBackEnd
 
-load_dotenv()
+load_dotenv(find_dotenv(usecwd=True))
 
 
 def _volume_db(raw: int) -> float:
@@ -46,20 +45,14 @@ def _save_packet_cnt(ip: str, packet_cnt: int) -> None:
 
 
 def _connect() -> DeviMoteBackEnd:
-    backend = DeviMoteBackEnd()
-    expected_ip = os.getenv('DEVIALET_IP')
+    host = os.getenv('DEVIALET_IP')
+    backend = DeviMoteBackEnd(host=host)
     s = backend.update()
     if not s['connected']:
+        sender = f' from {host}' if host else ''
         raise click.ClickException(
-            'Amplifier not found (timeout waiting for UDP broadcast on port 45454)'
+            f'Amplifier not found (no status broadcast{sender} on UDP port 45454)'
         )
-    if expected_ip:
-        resolved = socket.gethostbyname(expected_ip)
-        if s['ip'] != resolved:
-            click.echo(
-                f"Warning: expected {expected_ip} ({resolved}), connected to {s['ip']}",
-                err=True,
-            )
     backend.packet_cnt = _load_packet_cnt(s['ip'])
     return backend
 

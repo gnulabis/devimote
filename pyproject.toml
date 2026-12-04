@@ -7,7 +7,7 @@
 name = "pydevialet-expert-nonpro"
 version = "0.2.0"
 description = "Unofficial library for controlling Devialet Expert (non-Pro, pre-Core-Infinity) amplifiers over UDP"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
 authors = [
     { name = "Dimitris Lampridis", email = "dlampridis@gmail.com" },
@@ -41,7 +41,7 @@ gui = [
 devialet = "pydevialet_expert_nonpro.cli:main"
 
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

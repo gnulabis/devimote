@@ -46,9 +46,9 @@ function des_protocol.dissector(buffer, pinfo, tree)
    end
 
    local function disp_status(stat)
-      local power    = (bit32.band(stat, 0x8000) ~= 0) and "On" or "Standby"
-      local muted    = (bit32.band(stat, 0x0002) ~= 0) and "Yes" or "No"
-      local out_num  = bit32.rshift(bit32.band(stat, 0x003c), 2)
+      local power    = (bit.band(stat, 0x8000) ~= 0) and "On" or "Standby"
+      local muted    = (bit.band(stat, 0x0002) ~= 0) and "Yes" or "No"
+      local out_num  = bit.rshift(bit.band(stat, 0x003c), 2)
       local out_name = buffer(0x35+17*out_num, 16):string()
       return string.format("Power: %s, Output: %s, Muted: %s", power, out_name, muted)
    end
@@ -81,10 +81,10 @@ function des_protocol.dissector(buffer, pinfo, tree)
 
       local function hash(crc, byte)
          for i = 0, 7 do
-            local bit = bit32.extract(byte, 7 - i) -- Take the lsb
-            local msb = bit32.extract(crc, 15, 1) -- msb
-            crc = bit32.lshift(crc, 1) -- Remove the lsb of crc
-            if bit32.bxor(bit, msb) == 1 then crc = bit32.bxor(crc, POLY) end
+            local data_bit = bit.band(bit.rshift(byte, 7 - i), 1)
+            local msb = bit.band(bit.rshift(crc, 15), 1)
+            crc = bit.lshift(crc, 1)
+            if data_bit ~= msb then crc = bit.bxor(crc, POLY) end
          end
          return crc
       end
@@ -94,7 +94,7 @@ function des_protocol.dissector(buffer, pinfo, tree)
          crc = hash(crc, byte_array:range(i,1):uint())
       end
 
-      return bit32.extract(crc, 0, 16)
+      return bit.band(crc, 0xffff)
    end
 
    subtree:add(des_protocol.fields.todo_field5, buffer(0x14f,8))

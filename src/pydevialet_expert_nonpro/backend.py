@@ -4,20 +4,27 @@
 
 '''UDP communication backend for Devialet Expert (non-Pro) amplifiers.
 
-The amplifier broadcasts a 512-byte status packet on UDP port 45454 at ~10 Hz and
-accepts 142-byte command packets on UDP port 45455. The protocol has no official
-documentation; it was reverse-engineered via Wireshark.
+The amplifier broadcasts status packets on UDP port 45454 and accepts 142-byte command
+packets on UDP port 45455. The protocol has no official documentation; it was
+reverse-engineered via Wireshark.
 '''
 
 import binascii
 import socket
 import struct
+import time
 from typing import Optional
 
 
 def _crc16(data: bytearray) -> int:
     '''CRC-16/CCITT-FALSE checksum over ``data``.'''
     return binascii.crc_hqx(data, 0xFFFF)
+
+
+def _is_status_packet(data: bytes) -> bool:
+    '''Whether ``data`` is long enough to decode and ends in a matching checksum.'''
+    # 313 bytes: the fields up to the volume byte at offset 310, then the 2-byte CRC.
+    return len(data) >= 313 and _crc16(data[:-2]) == struct.unpack('>H', data[-2:])[0]
 
 
 class DeviMoteBackEnd:
@@ -31,13 +38,15 @@ class DeviMoteBackEnd:
 
     UDP_PORT_STATUS = 45454
     UDP_PORT_CMD = 45455
+    STATUS_TIMEOUT = 2.0  # seconds
     VOLUME_LIMIT = -10
 
     def __init__(self, host: Optional[str] = None) -> None:
         '''Create a backend, optionally targeting ``host`` (hostname or IP).
 
-        When ``host`` is given it is used as the command destination until the device
-        is discovered from a status broadcast, after which the discovered IP wins.
+        When ``host`` is given, status broadcasts from any other sender are ignored, and
+        commands go to ``host`` even before a status broadcast has been received. Without
+        it, the first amplifier heard is used.
         '''
         self._configured_host = host
         self.status: dict = {}
@@ -112,36 +121,61 @@ class DeviMoteBackEnd:
         '''Select the input source by channel index ``output``.'''
         self._send_value(0x05, output)
 
-    def update(self) -> dict:
-        '''Receive one status broadcast (2 s timeout) and decode it into ``self.status``.
+    def _receive_status(self) -> Optional[tuple]:
+        '''Return (packet, sender address) of the next valid status broadcast.
 
-        Returns ``self.status``. On timeout, marks the device disconnected and returns
-        the (stale) status unchanged otherwise.
+        Anything else arriving on the status port is skipped, as are packets not sent by the
+        configured host. Returns ``None`` if no valid packet arrives within
+        ``STATUS_TIMEOUT``, or if the configured host cannot be resolved.
         '''
+        wanted_ip = None
+        if self._configured_host:
+            try:
+                wanted_ip = socket.gethostbyname(self._configured_host)
+            except socket.gaierror:
+                return None
         sock = socket.socket(socket.AF_INET,    # Internet
                              socket.SOCK_DGRAM)  # UDP
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.bind(('', self.UDP_PORT_STATUS))
-        sock.settimeout(2)
         try:
-            data, addr = sock.recvfrom(512)  # buffer size is 512 bytes
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(('', self.UDP_PORT_STATUS))
+            deadline = time.monotonic() + self.STATUS_TIMEOUT
+            while (remaining := deadline - time.monotonic()) > 0:
+                sock.settimeout(remaining)
+                data, addr = sock.recvfrom(512)  # buffer size is 512 bytes
+                if wanted_ip in (None, addr[0]) and _is_status_packet(data):
+                    return data, addr
         except socket.timeout:
+            pass
+        finally:
+            sock.close()
+        return None
+
+    def update(self) -> dict:
+        '''Receive one status broadcast and decode it into ``self.status``.
+
+        Returns ``self.status``. If no valid packet arrives in time, marks the device
+        disconnected and returns the (stale) status unchanged otherwise.
+        '''
+        received = self._receive_status()
+        if received is None:
             self.status['connected'] = False
             return self.status
+        data, addr = received
         self.status['connected'] = True
         self.status['ip'] = addr[0]
         # Magic byte offsets below are taken from the reverse-engineered status frame.
-        self.status['dev_name'] = data[19:50].decode('UTF-8')
+        self.status['dev_name'] = data[19:50].decode('UTF-8', errors='replace')
         self.status['ch_list'] = {}
         for i in range(0, 15):
-            enabled = int(chr(data[52 + i * 17]))
-            if enabled:
-                self.status['ch_list'][i] = data[53 + i * 17:52 + (i + 1) * 17].decode('UTF-8')
+            if data[52 + i * 17] == ord('1'):
+                name = data[53 + i * 17:52 + (i + 1) * 17]
+                self.status['ch_list'][i] = name.decode('UTF-8', errors='replace')
         self.status['power'] = (data[307] & 0x80) != 0
         self.status['muted'] = (data[308] & 0x2) != 0
         self.status['channel'] = (data[308] & 0x3c) >> 2
         self.status['volume'] = data[310]
-        self.status['crc_ok'] = _crc16(data[:-2]) == struct.unpack('>H', data[-2:])[0]
+        self.status['crc_ok'] = True
 
         return self.status
 
