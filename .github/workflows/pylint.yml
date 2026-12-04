@@ -31,4 +31,4 @@ jobs:
     - name: Test with pytest
       run: pytest
     - name: Analysing the code with pylint
-      run: pylint src/pydevialet_expert_nonpro tests gui custom_components
+      run: pylint src/pydevialet_expert_nonpro tests gui
