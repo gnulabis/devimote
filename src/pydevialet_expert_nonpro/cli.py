@@ -11,11 +11,11 @@ import socket
 from pathlib import Path
 
 import click
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 from pydevialet_expert_nonpro import DeviMoteBackEnd
 
-load_dotenv()
+load_dotenv(find_dotenv(usecwd=True))
 
 
 def _volume_db(raw: int) -> float:
