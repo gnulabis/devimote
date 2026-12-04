@@ -12,8 +12,10 @@ Unreleased
 Added
 -----
 - ``pydevialet_expert_nonpro``: the UDP communication code is now an installable,
-  dependency-free Python library (PyPI distribution ``pydevialet-expert-nonpro``) that any
+  dependency-free Python library (distribution ``pydevialet-expert-nonpro``) that any
   application can reuse. Public API: ``DeviMoteBackEnd`` (alias ``DevialetExpertNonPro``).
+- ``devialet`` command-line interface (``cli`` extra) to show the amplifier status, set the
+  volume, toggle mute and power, and select the input source.
 - Unit tests covering the CRC-16/CCITT-FALSE checksum (incl. the canonical ``0x29B1`` check
   value), the dB volume encoding, and status-packet decoding — no amplifier required.
 - Description of the UDP protocol in ``doc/protocol.md``.

@@ -19,16 +19,17 @@ board.
 This repository provides three things:
 
 - **`pydevialet_expert_nonpro`** — a small, dependency-free Python library implementing the
-  UDP protocol. This is the publishable artifact, installable from PyPI and reusable by any
-  application (CLIs, GUIs, Home Assistant, …).
+  UDP protocol, reusable by any application (CLIs, GUIs, Home Assistant, …).
 - **A CLI** (`devialet`) — a command-line remote, installed as an optional extra.
 - **A Kivy GUI** (`gui/devimote.py`) — the original graphical remote, now a thin consumer of
   the library. It is a standalone script and is *not* part of the published package.
 
 ## Library
 
+The library is not published on PyPI. Install it from this repository:
+
 ```bash
-pip install pydevialet-expert-nonpro
+pip install git+https://github.com/gnulabis/devimote
 ```
 
 ```python
@@ -55,13 +56,13 @@ All calls are blocking; run them on a worker thread if you need async behaviour.
 Install the `cli` extra to get the `devialet` command:
 
 ```bash
-pip install "pydevialet-expert-nonpro[cli]"
+pip install "pydevialet-expert-nonpro[cli] @ git+https://github.com/gnulabis/devimote"
 ```
 
 Or run without installing via `uv`:
 
 ```bash
-uvx --from "pydevialet-expert-nonpro[cli]" devialet --help
+uvx --from "pydevialet-expert-nonpro[cli] @ git+https://github.com/gnulabis/devimote" devialet --help
 ```
 
 ```
