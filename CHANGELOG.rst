@@ -9,6 +9,10 @@ Changelog
 Unreleased
 ==========
 
+Added
+-----
+- Experimental decoding of the status packets of Pro amplifiers.
+
 Fixed
 -----
 - Device and input names no longer include the NUL padding of the status packet.

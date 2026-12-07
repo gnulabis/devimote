@@ -49,6 +49,9 @@ amp.set_output(2)                  # select input by channel index
 `channel`, `volume`, `connected`, `crc_ok`). `DevialetExpertNonPro` is available as an alias
 of `DeviMoteBackEnd`.
 
+Support for Pro amplifiers (with the Core Infinity board) is experimental. Their status
+packets carry no checksum, so `crc_ok` only means that the packet was accepted.
+
 All calls are blocking; run them on a worker thread if you need async behaviour.
 
 ## CLI

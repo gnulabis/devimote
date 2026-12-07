@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-'''Status packet decoding tests against synthetic 512-byte frames.'''
+'''Status packet decoding tests against synthetic frames.'''
 
 import pytest
 
@@ -69,6 +69,43 @@ def test_names_are_stripped_of_nul_padding(net):
     status = DeviMoteBackEnd().update()
     assert status['dev_name'] == 'TestAmp'
     assert status['ch_list'] == {2: 'USB'}
+
+
+def _build_pro_status_packet(magic=b'Da'):
+    '''Assemble a Pro status frame: 30 channel entries and no checksum.'''
+    packet = bytearray(598)
+    packet[0:2] = magic
+    packet[19:26] = b'TestPro'
+    for i in range(30):
+        packet[52 + i * 17] = ord('0')
+    for idx, name in {1: b'Optical 1', 14: b'Air', 29: b'Last'}.items():
+        packet[52 + idx * 17] = ord('1')
+        packet[53 + idx * 17:53 + idx * 17 + len(name)] = name
+    packet[562] = 0xc1  # on, plus a bit of unknown meaning
+    packet[563] = 0x80 | (14 << 2) | 0x02  # unknown bit, channel 14, muted
+    packet[565] = 120
+    return bytes(packet)
+
+
+def test_decodes_pro_frame(net):
+    '''A Pro frame is decoded with its own offsets, without needing a checksum.'''
+    net['recv'] = (_build_pro_status_packet(), ('192.168.1.50', 45454))
+    status = DeviMoteBackEnd().update()
+
+    assert status['connected'] is True
+    assert status['crc_ok'] is True
+    assert status['dev_name'] == 'TestPro'
+    assert status['ch_list'] == {1: 'Optical 1', 14: 'Air', 29: 'Last'}
+    assert status['power'] is True
+    assert status['muted'] is True
+    assert status['channel'] == 14
+    assert status['volume'] == 120
+
+
+def test_pro_sized_packet_needs_status_header(net):
+    '''A packet of the Pro length with a foreign header is ignored.'''
+    net['recv'] = [(_build_pro_status_packet(magic=b'XX'), ('192.0.2.1', 45454))]
+    assert DeviMoteBackEnd().update()['connected'] is False
 
 
 def _corrupted_packet():
