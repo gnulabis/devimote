@@ -20,7 +20,7 @@ des_protocol.fields.todo_field5 = ProtoField.none("des.todo5", "Unknown Field")
 
 output_channel = {}
 
-for i = 0, 14, 1 do
+for i = 0, 29, 1 do
    output_channel[i] = ProtoField.string(string.format("des.out%d", i), string.format("Output #%02d", i))
    table.insert(des_protocol.fields, output_channel[i])
 end
@@ -40,7 +40,13 @@ function des_protocol.dissector(buffer, pinfo, tree)
    subtree:add(des_protocol.fields.dev_name,    buffer(0x013,31))
    subtree:add(des_protocol.fields.todo_field2, buffer(0x32,2))
 
-   for i = 0, 14, 1 do
+   -- Pro status packets have 30 channel entries instead of 15, which moves the
+   -- fields after the channel list, and they carry no checksum
+   local is_pro = length == 598
+   local channels = is_pro and 30 or 15
+   local shift = (channels - 15) * 17
+
+   for i = 0, channels - 1, 1 do
       local out_val = string.format("%s [%s]", buffer(0x35+17*i, 16):string(), buffer(0x34+17*i, 1):uint() ~= 0x30 and "Enabled" or "Disabled")
       subtree:add(output_channel[i], buffer(0x34+17*i,17), out_val)
    end
@@ -53,12 +59,17 @@ function des_protocol.dissector(buffer, pinfo, tree)
       return string.format("Power: %s, Output: %s, Muted: %s", power, out_name, muted)
    end
 
-   subtree:add(des_protocol.fields.status, buffer(0x133,2), disp_status(buffer(0x133,2):uint()))
+   subtree:add(des_protocol.fields.status, buffer(0x133+shift,2), disp_status(buffer(0x133+shift,2):uint()))
 
-   subtree:add(des_protocol.fields.todo_field3, buffer(0x135,1))
+   subtree:add(des_protocol.fields.todo_field3, buffer(0x135+shift,1))
 
-   local vol = (buffer(0x136,1):uint() - 195) / 2.0
-   subtree:add(des_protocol.fields.volume, buffer(0x136,1), string.format("%02.1f dB", vol))
+   local vol = (buffer(0x136+shift,1):uint() - 195) / 2.0
+   subtree:add(des_protocol.fields.volume, buffer(0x136+shift,1), string.format("%02.1f dB", vol))
+
+   if is_pro then
+      subtree:add(des_protocol.fields.todo_field4, buffer(0x137+shift))
+      return
+   end
 
    subtree:add(des_protocol.fields.todo_field4, buffer(0x137,20))
 

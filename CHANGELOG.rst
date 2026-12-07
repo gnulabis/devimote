@@ -11,7 +11,8 @@ Unreleased
 
 Added
 -----
-- Experimental decoding of the status packets of Pro amplifiers.
+- Experimental decoding of the status packets of Pro amplifiers, in the library and in the
+  Wireshark status dissector.
 
 Fixed
 -----
