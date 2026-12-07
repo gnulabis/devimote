@@ -6,6 +6,13 @@
 Changelog
 =========
 
+Unreleased
+==========
+
+Fixed
+-----
+- Device and input names no longer include the NUL padding of the status packet.
+
 0.2.0 - 2026-12-04
 ==================
 

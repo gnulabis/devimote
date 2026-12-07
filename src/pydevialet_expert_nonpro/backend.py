@@ -21,6 +21,11 @@ def _crc16(data: bytearray) -> int:
     return binascii.crc_hqx(data, 0xFFFF)
 
 
+def _decode_name(field: bytes) -> str:
+    '''Decode a fixed-size, NUL-padded name field of a status packet.'''
+    return field.decode('UTF-8', errors='replace').rstrip('\0')
+
+
 def _is_status_packet(data: bytes) -> bool:
     '''Whether ``data`` is long enough to decode and ends in a matching checksum.'''
     # 313 bytes: the fields up to the volume byte at offset 310, then the 2-byte CRC.
@@ -165,12 +170,11 @@ class DeviMoteBackEnd:
         self.status['connected'] = True
         self.status['ip'] = addr[0]
         # Magic byte offsets below are taken from the reverse-engineered status frame.
-        self.status['dev_name'] = data[19:50].decode('UTF-8', errors='replace')
+        self.status['dev_name'] = _decode_name(data[19:50])
         self.status['ch_list'] = {}
         for i in range(0, 15):
             if data[52 + i * 17] == ord('1'):
-                name = data[53 + i * 17:52 + (i + 1) * 17]
-                self.status['ch_list'][i] = name.decode('UTF-8', errors='replace')
+                self.status['ch_list'][i] = _decode_name(data[53 + i * 17:52 + (i + 1) * 17])
         self.status['power'] = (data[307] & 0x80) != 0
         self.status['muted'] = (data[308] & 0x2) != 0
         self.status['channel'] = (data[308] & 0x3c) >> 2

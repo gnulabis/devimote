@@ -61,6 +61,16 @@ def test_ch_list_only_contains_enabled_channels(net):
     assert list(status['ch_list']) == [5]
 
 
+def test_names_are_stripped_of_nul_padding(net):
+    '''NUL padding is not part of the device and channel names.'''
+    packet = bytearray(_build_status_packet(channels={2: 'USB\0\0\0\0\0\0\0\0\0\0\0\0\0'}))
+    packet[-2:] = _crc16(packet[:-2]).to_bytes(2, 'big')
+    net['recv'] = (bytes(packet), ('192.168.1.50', 45454))
+    status = DeviMoteBackEnd().update()
+    assert status['dev_name'] == 'TestAmp'
+    assert status['ch_list'] == {2: 'USB'}
+
+
 def _corrupted_packet():
     '''A status frame whose checksum does not match.'''
     packet = bytearray(_build_status_packet())
