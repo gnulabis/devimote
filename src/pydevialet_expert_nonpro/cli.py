@@ -47,7 +47,13 @@ def _save_packet_cnt(ip: str, packet_cnt: int) -> None:
 def _connect() -> DeviMoteBackEnd:
     host = os.getenv('DEVIALET_IP')
     backend = DeviMoteBackEnd(host=host)
-    s = backend.update()
+    try:
+        s = backend.update()
+    except OSError as err:
+        raise click.ClickException(
+            f'Cannot listen for status broadcasts on UDP port {DeviMoteBackEnd.UDP_PORT_STATUS}: '
+            f'{err}. Another program may be using the port.'
+        ) from err
     if not s['connected']:
         sender = f' from {host}' if host else ''
         raise click.ClickException(

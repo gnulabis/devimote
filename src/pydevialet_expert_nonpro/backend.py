@@ -142,7 +142,8 @@ class DeviMoteBackEnd:
         '''Return (packet, sender address) of the next valid status broadcast.
 
         Anything else arriving on the status port is skipped, as are packets not sent by the
-        configured host. Returns ``None`` if no valid packet arrives within
+        configured host. Raises ``OSError`` if the port cannot be opened, for example when
+        another program that does not share it is listening. Returns ``None`` if no valid packet arrives within
         ``STATUS_TIMEOUT``, or if the configured host cannot be resolved.
         '''
         wanted_ip = None
@@ -155,6 +156,9 @@ class DeviMoteBackEnd:
                              socket.SOCK_DGRAM)  # UDP
         try:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            # macOS and BSD only share a UDP port between sockets that all set SO_REUSEPORT
+            if hasattr(socket, 'SO_REUSEPORT'):
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
             sock.bind(('', self.UDP_PORT_STATUS))
             deadline = time.monotonic() + self.STATUS_TIMEOUT
             while (remaining := deadline - time.monotonic()) > 0:

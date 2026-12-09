@@ -18,7 +18,7 @@ class _FakeSocket:
         self._state = state
 
     def setsockopt(self, *args):
-        pass
+        self._state.setdefault('options', []).append(args)
 
     def bind(self, *args):
         pass

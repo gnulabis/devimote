@@ -5,6 +5,8 @@
 
 '''Status packet decoding tests against synthetic frames.'''
 
+import socket
+
 import pytest
 
 from pydevialet_expert_nonpro import DeviMoteBackEnd
@@ -152,6 +154,15 @@ def test_configured_host_never_adopts_another_sender(net):
     assert amp.update()['connected'] is False
     amp.toggle_mute()
     assert {addr[0] for _, addr in net['sent']} == {'192.0.2.10'}
+
+
+def test_status_port_can_be_shared(net):
+    '''The status socket allows other programs to listen on the same port.'''
+    DeviMoteBackEnd().update()
+    options = {opt for _, opt, _ in net['options']}
+    assert socket.SO_REUSEADDR in options
+    if hasattr(socket, 'SO_REUSEPORT'):
+        assert socket.SO_REUSEPORT in options
 
 
 def test_timeout_marks_disconnected(net):

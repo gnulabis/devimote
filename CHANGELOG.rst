@@ -16,6 +16,8 @@ Added
 
 Fixed
 -----
+- The status port can now be shared with other programs on macOS and BSD, and the CLI
+  reports a port that cannot be opened instead of showing a traceback.
 - Device and input names no longer include the NUL padding of the status packet.
 
 0.2.0 - 2026-12-04
