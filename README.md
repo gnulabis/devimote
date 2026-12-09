@@ -24,6 +24,9 @@ This repository provides three things:
 - **A Kivy GUI** (`gui/devimote.py`) — the original graphical remote, now a thin consumer of
   the library. It is a standalone script and is *not* part of the published package.
 
+A Home Assistant integration built on the library is maintained separately in
+[brew-your-own/devimote-homeassistant](https://github.com/brew-your-own/devimote-homeassistant).
+
 ## Library
 
 The library is not published on PyPI. Install it from this repository:
