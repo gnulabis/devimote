@@ -18,15 +18,14 @@ big-endian.
 
 ## Checksum
 
-Command packets and Expert status packets use CRC-16/CCITT-FALSE (initial value `0xFFFF`). The check value for the
-ASCII string `123456789` is `0x29B1`.
+Command packets and Expert status packets use CRC-16/CCITT-FALSE (initial value `0xFFFF`).
+The check value for the ASCII string `123456789` is `0x29B1`.
 
 ## Status packet
 
-The amplifier broadcasts its status several times per second. Expert Pro status packets
-are 598 bytes long and have a longer channel list, which moves the fields after it.
-Offsets are in bytes from the start of the packet, and a status packet starts with `0x44
-0x61`.
+The amplifier broadcasts its status several times per second. A status packet starts with
+`0x44 0x61`. Expert Pro status packets are 598 bytes long and have a longer channel list,
+which moves the fields after it. Offsets are in bytes from the start of the packet.
 
 | Field          | Expert        | Expert Pro    | Encoding                              |
 |----------------|---------------|---------------|---------------------------------------|
