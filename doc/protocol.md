@@ -7,9 +7,9 @@ SPDX-License-Identifier: CC0-1.0
 
 # UDP protocol
 
-The protocol of Devialet Expert non-Pro amplifiers (before the Core Infinity board) has no
-official documentation. This description was reverse-engineered from network captures. All
-multi-byte values are big-endian.
+The protocol of Devialet Expert and Expert Pro amplifiers has no official documentation.
+This description was reverse-engineered from network captures. All multi-byte values are
+big-endian.
 
 | Direction         | UDP port | Content                      |
 |-------------------|----------|------------------------------|
@@ -18,26 +18,32 @@ multi-byte values are big-endian.
 
 ## Checksum
 
-Both packet types use CRC-16/CCITT-FALSE (initial value `0xFFFF`). The check value for the
-ASCII string `123456789` is `0x29B1`.
+Command packets and Expert status packets use CRC-16/CCITT-FALSE (initial value `0xFFFF`).
+The check value for the ASCII string `123456789` is `0x29B1`.
 
 ## Status packet
 
-The amplifier broadcasts its status several times per second. Offsets are in bytes from the
-start of the packet.
+The amplifier broadcasts its status several times per second. A status packet starts with
+`0x44 0x61`. Expert Pro status packets are 598 bytes long and have a longer channel list,
+which moves the fields after it. Offsets are in bytes from the start of the packet.
 
-| Field          | Offset       | Encoding                                        |
-|----------------|--------------|-------------------------------------------------|
-| Device name    | 19–49        | UTF-8                                           |
-| Channel list   | 52–306       | 15 entries of 17 bytes, one per channel index   |
-| Power          | 307, bit 7   | 1 when on                                       |
-| Mute           | 308, bit 1   | 1 when muted                                    |
-| Active channel | 308, bits 2–5 | Channel index                                   |
-| Volume         | 310          | Raw value, volume in dB = (raw − 195) / 2       |
-| CRC            | last 2 bytes | Computed over all the preceding bytes           |
+| Field          | Expert        | Expert Pro    | Encoding                              |
+|----------------|---------------|---------------|---------------------------------------|
+| Device name    | 19–49         | 19–49         | UTF-8, NUL-padded                     |
+| Channel list   | 52–306        | 52–561        | 17-byte entries, one per channel      |
+| Power          | 307, bit 7    | 562, bit 7    | 1 when on                             |
+| Mute           | 308, bit 1    | 563, bit 1    | 1 when muted                          |
+| Active channel | 308, bits 2–5 | 563, bits 2–5 | Channel index                         |
+| Volume         | 310           | 565           | dB = (raw − 195) / 2                  |
+| CRC            | last 2 bytes  | none          | Computed over all the preceding bytes |
 
 Each channel list entry is an ASCII flag (`1` if the channel is enabled) followed by a
-16-byte UTF-8 name.
+16-byte NUL-padded UTF-8 name.
+
+The following is not known:
+
+- How an active channel index above 15 is reported by Expert Pro amplifiers.
+- The meaning of bit 0 of byte 562 and bit 7 of byte 563 in Expert Pro packets.
 
 ## Command packet
 

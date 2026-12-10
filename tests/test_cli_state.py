@@ -10,7 +10,7 @@ pytest.importorskip('click')
 pytest.importorskip('dotenv')
 
 # pylint: disable=wrong-import-position
-from pydevialet_expert_nonpro import cli
+from devimote import cli
 
 
 @pytest.fixture(autouse=True)
@@ -50,3 +50,12 @@ def test_oversized_stored_counter_is_wrapped_to_16_bits():
     # pylint: disable=protected-access
     cli._save_packet_cnt('192.0.2.10', 0x10005)
     assert cli._load_packet_cnt('192.0.2.10') == 5
+
+
+def test_unavailable_status_port_is_reported(monkeypatch):
+    '''A status port that cannot be opened gives a readable error, not a traceback.'''
+    def fail(_self):
+        raise OSError(48, 'Address already in use')
+    monkeypatch.setattr(cli.DeviMoteBackEnd, 'update', fail)
+    with pytest.raises(cli.click.ClickException, match='Address already in use'):
+        cli._connect()  # pylint: disable=protected-access

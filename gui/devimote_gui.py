@@ -5,8 +5,8 @@
 '''An unofficial Kivy remote control application for Devialet Expert amplifiers.
 
 This is a standalone script, not part of the published library. It consumes the
-``pydevialet_expert_nonpro`` package for all amplifier communication. Run it with
-``python gui/devimote.py`` after installing the project with the ``gui`` extra.
+``devimote`` package for all amplifier communication. Run it with
+``python gui/devimote_gui.py`` after installing the project with the ``gui`` extra.
 '''
 
 from kivy.app import App
@@ -15,7 +15,7 @@ from kivy.clock import Clock
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.boxlayout import BoxLayout
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
+from devimote import DeviMoteBackEnd
 
 
 class DeviMoteVolume(BoxLayout):  # pylint: disable=too-few-public-methods

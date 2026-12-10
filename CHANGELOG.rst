@@ -6,6 +6,27 @@
 Changelog
 =========
 
+0.3.0 - 2026-12-10
+==================
+
+Changed
+-------
+- The project is now ``devimote`` throughout: the distribution, the import package, the
+  command-line interface (formerly ``devialet``) and its state directory.
+- The ``DevialetExpertNonPro`` alias is removed. Use ``DeviMoteBackEnd``.
+- The Kivy GUI script is now ``gui/devimote_gui.py``.
+
+Added
+-----
+- Support for Expert Pro amplifiers: their status packets are decoded by the library and by
+  the Wireshark status dissector.
+
+Fixed
+-----
+- The status port can now be shared with other programs on macOS and BSD, and the CLI
+  reports a port that cannot be opened instead of showing a traceback.
+- Device and input names no longer include the NUL padding of the status packet.
+
 0.2.0 - 2026-12-04
 ==================
 

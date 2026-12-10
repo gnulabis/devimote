@@ -12,7 +12,7 @@ from pathlib import Path
 import click
 from dotenv import find_dotenv, load_dotenv
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
+from devimote import DeviMoteBackEnd
 
 load_dotenv(find_dotenv(usecwd=True))
 
@@ -22,7 +22,7 @@ def _volume_db(raw: int) -> float:
 
 
 def _state_path() -> Path:
-    return Path(click.get_app_dir('pydevialet-expert-nonpro')) / 'state.json'
+    return Path(click.get_app_dir('devimote')) / 'state.json'
 
 
 def _load_packet_cnt(ip: str) -> int:
@@ -47,7 +47,13 @@ def _save_packet_cnt(ip: str, packet_cnt: int) -> None:
 def _connect() -> DeviMoteBackEnd:
     host = os.getenv('DEVIALET_IP')
     backend = DeviMoteBackEnd(host=host)
-    s = backend.update()
+    try:
+        s = backend.update()
+    except OSError as err:
+        raise click.ClickException(
+            f'Cannot listen for status broadcasts on UDP port {DeviMoteBackEnd.UDP_PORT_STATUS}: '
+            f'{err}. Another program may be using the port.'
+        ) from err
     if not s['connected']:
         sender = f' from {host}' if host else ''
         raise click.ClickException(

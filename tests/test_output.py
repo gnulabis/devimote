@@ -6,7 +6,7 @@
 
 import pytest
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
+from devimote import DeviMoteBackEnd
 
 
 @pytest.mark.parametrize('output, expected', [

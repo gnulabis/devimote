@@ -7,7 +7,7 @@
 
 import pytest
 
-from pydevialet_expert_nonpro import backend
+from devimote import backend
 
 
 class _FakeSocket:
@@ -18,7 +18,7 @@ class _FakeSocket:
         self._state = state
 
     def setsockopt(self, *args):
-        pass
+        self._state.setdefault('options', []).append(args)
 
     def bind(self, *args):
         pass

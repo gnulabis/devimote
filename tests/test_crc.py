@@ -5,8 +5,8 @@
 
 '''CRC-16/CCITT-FALSE tests, including the canonical check value.'''
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
-from pydevialet_expert_nonpro.backend import _crc16
+from devimote import DeviMoteBackEnd
+from devimote.backend import _crc16
 
 
 def test_canonical_check_value():

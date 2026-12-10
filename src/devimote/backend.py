@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-'''UDP communication backend for Devialet Expert (non-Pro) amplifiers.
+'''UDP communication backend for Devialet Expert amplifiers.
 
 The amplifier broadcasts status packets on UDP port 45454 and accepts 142-byte command
 packets on UDP port 45455. The protocol has no official documentation; it was
@@ -15,20 +15,37 @@ import struct
 import time
 from typing import Optional
 
+# Pro status packets have more channel entries and no checksum.
+_PRO_STATUS_LENGTH = 598
+_PRO_CHANNELS = 30
+_NONPRO_CHANNELS = 15
+_STATUS_MAGIC = b'Da'
+
 
 def _crc16(data: bytearray) -> int:
     '''CRC-16/CCITT-FALSE checksum over ``data``.'''
     return binascii.crc_hqx(data, 0xFFFF)
 
 
+def _decode_name(field: bytes) -> str:
+    '''Decode a fixed-size, NUL-padded name field of a status packet.'''
+    return field.decode('UTF-8', errors='replace').rstrip('\0')
+
+
 def _is_status_packet(data: bytes) -> bool:
-    '''Whether ``data`` is long enough to decode and ends in a matching checksum.'''
+    '''Whether ``data`` can be decoded as a status packet.
+
+    Pro packets are recognised by their header and length. Any other packet must be long
+    enough to decode and end in a matching checksum.
+    '''
+    if len(data) == _PRO_STATUS_LENGTH:
+        return data.startswith(_STATUS_MAGIC)
     # 313 bytes: the fields up to the volume byte at offset 310, then the 2-byte CRC.
     return len(data) >= 313 and _crc16(data[:-2]) == struct.unpack('>H', data[-2:])[0]
 
 
 class DeviMoteBackEnd:
-    '''Control and status monitoring for a Devialet Expert (non-Pro) amplifier.
+    '''Control and status monitoring for a Devialet Expert amplifier.
 
     The class is pure standard library and free of any GUI/framework dependency, so
     it can be embedded in a CLI, a Kivy GUI, or a Home Assistant integration alike.
@@ -125,7 +142,8 @@ class DeviMoteBackEnd:
         '''Return (packet, sender address) of the next valid status broadcast.
 
         Anything else arriving on the status port is skipped, as are packets not sent by the
-        configured host. Returns ``None`` if no valid packet arrives within
+        configured host. Raises ``OSError`` if the port cannot be opened, for example when
+        another program that does not share it is listening. Returns ``None`` if no valid packet arrives within
         ``STATUS_TIMEOUT``, or if the configured host cannot be resolved.
         '''
         wanted_ip = None
@@ -138,11 +156,14 @@ class DeviMoteBackEnd:
                              socket.SOCK_DGRAM)  # UDP
         try:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            # macOS and BSD only share a UDP port between sockets that all set SO_REUSEPORT
+            if hasattr(socket, 'SO_REUSEPORT'):
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
             sock.bind(('', self.UDP_PORT_STATUS))
             deadline = time.monotonic() + self.STATUS_TIMEOUT
             while (remaining := deadline - time.monotonic()) > 0:
                 sock.settimeout(remaining)
-                data, addr = sock.recvfrom(512)  # buffer size is 512 bytes
+                data, addr = sock.recvfrom(1024)  # larger than any status packet
                 if wanted_ip in (None, addr[0]) and _is_status_packet(data):
                     return data, addr
         except socket.timeout:
@@ -164,22 +185,19 @@ class DeviMoteBackEnd:
         data, addr = received
         self.status['connected'] = True
         self.status['ip'] = addr[0]
-        # Magic byte offsets below are taken from the reverse-engineered status frame.
-        self.status['dev_name'] = data[19:50].decode('UTF-8', errors='replace')
+        # Magic byte offsets below are taken from the reverse-engineered status frame. The
+        # fields after the channel list move with the number of 17-byte channel entries.
+        channels = _PRO_CHANNELS if len(data) == _PRO_STATUS_LENGTH else _NONPRO_CHANNELS
+        shift = (channels - _NONPRO_CHANNELS) * 17
+        self.status['dev_name'] = _decode_name(data[19:50])
         self.status['ch_list'] = {}
-        for i in range(0, 15):
+        for i in range(channels):
             if data[52 + i * 17] == ord('1'):
-                name = data[53 + i * 17:52 + (i + 1) * 17]
-                self.status['ch_list'][i] = name.decode('UTF-8', errors='replace')
-        self.status['power'] = (data[307] & 0x80) != 0
-        self.status['muted'] = (data[308] & 0x2) != 0
-        self.status['channel'] = (data[308] & 0x3c) >> 2
-        self.status['volume'] = data[310]
+                self.status['ch_list'][i] = _decode_name(data[53 + i * 17:52 + (i + 1) * 17])
+        self.status['power'] = (data[307 + shift] & 0x80) != 0
+        self.status['muted'] = (data[308 + shift] & 0x2) != 0
+        self.status['channel'] = (data[308 + shift] & 0x3c) >> 2
+        self.status['volume'] = data[310 + shift]
         self.status['crc_ok'] = True
 
         return self.status
-
-
-# Cleaner public alias; the original name is kept for backward compatibility with the
-# Kivy GUI and Home Assistant integration that already import DeviMoteBackEnd.
-DevialetExpertNonPro = DeviMoteBackEnd
