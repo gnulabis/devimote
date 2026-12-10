@@ -9,6 +9,13 @@ Changelog
 Unreleased
 ==========
 
+Changed
+-------
+- The project is now ``devimote`` throughout: the distribution, the import package, the
+  command-line interface (formerly ``devialet``) and its state directory.
+- The ``DevialetExpertNonPro`` alias is removed. Use ``DeviMoteBackEnd``.
+- The Kivy GUI script is now ``gui/devimote_gui.py``.
+
 Added
 -----
 - Experimental decoding of the status packets of Pro amplifiers, in the library and in the

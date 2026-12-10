@@ -10,7 +10,7 @@ pytest.importorskip('click')
 pytest.importorskip('dotenv')
 
 # pylint: disable=wrong-import-position
-from pydevialet_expert_nonpro import cli
+from devimote import cli
 
 
 @pytest.fixture(autouse=True)

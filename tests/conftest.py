@@ -7,7 +7,7 @@
 
 import pytest
 
-from pydevialet_expert_nonpro import backend
+from devimote import backend
 
 
 class _FakeSocket:

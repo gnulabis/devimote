@@ -201,8 +201,3 @@ class DeviMoteBackEnd:
         self.status['crc_ok'] = True
 
         return self.status
-
-
-# Cleaner public alias; the original name is kept for backward compatibility with the
-# Kivy GUI and Home Assistant integration that already import DeviMoteBackEnd.
-DevialetExpertNonPro = DeviMoteBackEnd

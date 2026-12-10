@@ -9,8 +9,8 @@ import socket
 
 import pytest
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
-from pydevialet_expert_nonpro.backend import _crc16
+from devimote import DeviMoteBackEnd
+from devimote.backend import _crc16
 
 
 def _build_status_packet(channels=None, power=True, muted=True, channel=2):

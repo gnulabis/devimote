@@ -7,7 +7,7 @@
 
 import pytest
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
+from devimote import DeviMoteBackEnd
 
 
 def _volume_packet(net, db_value):

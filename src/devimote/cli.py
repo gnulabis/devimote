@@ -12,7 +12,7 @@ from pathlib import Path
 import click
 from dotenv import find_dotenv, load_dotenv
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
+from devimote import DeviMoteBackEnd
 
 load_dotenv(find_dotenv(usecwd=True))
 
@@ -22,7 +22,7 @@ def _volume_db(raw: int) -> float:
 
 
 def _state_path() -> Path:
-    return Path(click.get_app_dir('pydevialet-expert-nonpro')) / 'state.json'
+    return Path(click.get_app_dir('devimote')) / 'state.json'
 
 
 def _load_packet_cnt(ip: str) -> int:

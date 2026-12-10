@@ -4,7 +4,7 @@
 
 '''Command packet counter tests: 16-bit packet counter and its ``>> 1`` command counter.'''
 
-from pydevialet_expert_nonpro import DeviMoteBackEnd
+from devimote import DeviMoteBackEnd
 
 
 def _counters(packet):
@@ -52,7 +52,7 @@ def test_counter_wraps_at_16_bits(net):
 def test_crc_valid_across_counter_boundary(net):
     '''The CRC (bytes 12-13) is recomputed for every packet, including past 255.'''
     # pylint: disable=import-outside-toplevel
-    from pydevialet_expert_nonpro.backend import _crc16
+    from devimote.backend import _crc16
     packets, _ = _send_toggle(net, 254)
     for pkt in packets:
         assert _crc16(pkt[0:12]) == int.from_bytes(pkt[12:14], 'big')

@@ -4,9 +4,9 @@
 # SPDX-License-Identifier: CC0-1.0
 
 [project]
-name = "pydevialet-expert-nonpro"
+name = "devimote"
 version = "0.2.0"
-description = "Unofficial library for controlling Devialet Expert (non-Pro, pre-Core-Infinity) amplifiers over UDP"
+description = "Unofficial library for controlling Devialet Expert amplifiers over UDP"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
 authors = [
@@ -38,7 +38,7 @@ gui = [
 ]
 
 [project.scripts]
-devialet = "pydevialet_expert_nonpro.cli:main"
+devimote = "devimote.cli:main"
 
 [build-system]
 requires = ["setuptools>=77"]
