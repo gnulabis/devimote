@@ -7,9 +7,9 @@ SPDX-License-Identifier: CC0-1.0
 
 # UDP protocol
 
-The protocol of Devialet Expert amplifiers has no official documentation. This description
-was reverse-engineered from network captures. "Pro" means hardware with the Core Infinity
-board. All multi-byte values are big-endian.
+The protocol of Devialet Expert and Expert Pro amplifiers has no official documentation.
+This description was reverse-engineered from network captures. All multi-byte values are
+big-endian.
 
 | Direction         | UDP port | Content                      |
 |-------------------|----------|------------------------------|
@@ -18,16 +18,17 @@ board. All multi-byte values are big-endian.
 
 ## Checksum
 
-Command packets and non-Pro status packets use CRC-16/CCITT-FALSE (initial value `0xFFFF`). The check value for the
+Command packets and Expert status packets use CRC-16/CCITT-FALSE (initial value `0xFFFF`). The check value for the
 ASCII string `123456789` is `0x29B1`.
 
 ## Status packet
 
-The amplifier broadcasts its status several times per second. Pro status packets are 598
-bytes long and have a longer channel list, which moves the fields after it. Offsets are in
-bytes from the start of the packet, and a status packet starts with `0x44 0x61`.
+The amplifier broadcasts its status several times per second. Expert Pro status packets
+are 598 bytes long and have a longer channel list, which moves the fields after it.
+Offsets are in bytes from the start of the packet, and a status packet starts with `0x44
+0x61`.
 
-| Field          | Non-Pro       | Pro           | Encoding                              |
+| Field          | Expert        | Expert Pro    | Encoding                              |
 |----------------|---------------|---------------|---------------------------------------|
 | Device name    | 19–49         | 19–49         | UTF-8, NUL-padded                     |
 | Channel list   | 52–306        | 52–561        | 17-byte entries, one per channel      |
@@ -42,8 +43,8 @@ Each channel list entry is an ASCII flag (`1` if the channel is enabled) followe
 
 The following is not known:
 
-- How an active channel index above 15 is reported by Pro amplifiers.
-- The meaning of bit 0 of byte 562 and bit 7 of byte 563 in Pro packets.
+- How an active channel index above 15 is reported by Expert Pro amplifiers.
+- The meaning of bit 0 of byte 562 and bit 7 of byte 563 in Expert Pro packets.
 
 ## Command packet
 

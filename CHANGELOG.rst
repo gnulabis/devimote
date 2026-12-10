@@ -18,8 +18,8 @@ Changed
 
 Added
 -----
-- Experimental decoding of the status packets of Pro amplifiers, in the library and in the
-  Wireshark status dissector.
+- Support for Expert Pro amplifiers: their status packets are decoded by the library and by
+  the Wireshark status dissector.
 
 Fixed
 -----

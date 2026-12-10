@@ -6,15 +6,14 @@ SPDX-License-Identifier: CC0-1.0
 
 # DeviMote
 
-Unofficial remote control for Devialet Expert amplifiers written in Python.
+Unofficial remote control for Devialet Expert and Expert Pro amplifiers written in Python.
 
 ![Lint and Test](https://github.com/gnulabis/devimote/workflows/Lint%20and%20Test/badge.svg)
 ![REUSE](https://github.com/gnulabis/devimote/workflows/REUSE/badge.svg)
 
 The amplifier is controlled over UDP on the local network. There is no official API —
 the protocol was reverse-engineered with Wireshark, and is described in
-[doc/protocol.md](doc/protocol.md). "Pro" means hardware with the Core Infinity board;
-support for it is experimental.
+[doc/protocol.md](doc/protocol.md).
 
 This repository provides three things:
 
@@ -52,8 +51,8 @@ amp.set_output(2)                  # select input by channel index
 `update()` returns the status dictionary (`dev_name`, `ip`, `ch_list`, `power`, `muted`,
 `channel`, `volume`, `connected`, `crc_ok`).
 
-Support for Pro amplifiers (with the Core Infinity board) is experimental. Their status
-packets carry no checksum, so `crc_ok` only means that the packet was accepted.
+The status packets of Expert Pro amplifiers carry no checksum, so `crc_ok` only means that
+the packet was accepted.
 
 All calls are blocking; run them on a worker thread if you need async behaviour.
 
