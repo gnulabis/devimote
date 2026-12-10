@@ -5,7 +5,7 @@
 
 [project]
 name = "devimote"
-version = "0.2.0"
+version = "0.3.0"
 description = "Unofficial library for controlling Devialet Expert amplifiers over UDP"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
